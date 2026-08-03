@@ -1,3 +1,7 @@
+"""
+Topic:
+1. 使用 DP 计算 Bellman 最优策略的 value states。
+"""
 import numpy as np
 
 GRID = 4
