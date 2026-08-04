@@ -7,10 +7,10 @@
 
 运行方式：
     # 默认：训练 + SwanLab 曲线（不开 GUI，速度快）
-    python 2-pytorch_ppo.py
+    python src/policy_gradient/cartpole/ppo_from_scratch.py
 
     # 打开 GUI 演示（训练完弹出小车动画窗口）
-    python 2-pytorch_ppo.py --gui
+    python src/policy_gradient/cartpole/ppo_from_scratch.py --gui
 
 关于 --gui 参数：
     训练阶段始终是 headless（无渲染），速度不受 GUI 影响。
@@ -285,7 +285,7 @@ def parse_args():
 
 def train():
     args = parse_args()
-    os.makedirs("output", exist_ok=True)
+    os.makedirs("outputs/checkpoints", exist_ok=True)
 
     env = gym.make("CartPole-v1")
 
@@ -431,8 +431,8 @@ def train():
     })
 
     # 保存模型
-    torch.save(model.state_dict(), "output/pytorch_ppo_cartpole.pth")
-    print(f"模型已保存到 output/pytorch_ppo_cartpole.pth")
+    torch.save(model.state_dict(), "outputs/checkpoints/ppo_from_scratch_cartpole.pth")
+    print("模型已保存到 outputs/checkpoints/ppo_from_scratch_cartpole.pth")
 
     # GUI 演示
     if args.gui:

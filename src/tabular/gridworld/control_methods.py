@@ -1,6 +1,6 @@
 """
 Topic:
-1. 使用 Dynamic Programming, Monte Carlo Control, Temporal Difference Control 三种方法求解 optimal Q function (严格来说只有使用 TD 的算法才是 QLearning).
+1. 使用 Dynamic Programming, Monte Carlo Control, Temporal Difference Control 三种方法求解 optimal Q function (严格来说只有使用 TD 的算法才是 Q-learning).
 """
 from typing import Literal
 import matplotlib.pyplot as plt
@@ -8,7 +8,10 @@ import numpy as np
 import random
 
 # 工具函数
-def plot_all_results(results, save_path="src/qlearning/qlearning_comparison.png"):
+def plot_all_results(
+    results,
+    save_path="outputs/figures/tabular_control_comparison.png",
+):
     """
     results: dict
     {
@@ -145,8 +148,8 @@ START_STATES = [
     if not is_terminal((i, j))
 ]
 
-# qlearning agent
-class QLearningAgent: 
+# Tabular control agent
+class TabularControlAgent:
     def __init__(
         self, 
         alpha: float = 0.1, 
@@ -209,7 +212,7 @@ class QLearningAgent:
 
 
 def train_agent(
-    agent: QLearningAgent, 
+    agent: TabularControlAgent,
     episodes: int = 200, 
     max_steps: int = 100, 
     threshold: float = 1e-10
@@ -261,7 +264,7 @@ def train_agent(
     return history
 
 def eval_agent(
-    agent: QLearningAgent, 
+    agent: TabularControlAgent,
     episodes: int = 100,
     max_steps: int = 100
 ) -> list[float]:
@@ -294,7 +297,7 @@ if __name__ == "__main__":
     results = {}
     for i in range(len(modes)):
         mode = modes[i]
-        agent = QLearningAgent(alpha=0.1, gamma=GAMMA, epsilon=0.1, mode=mode)
+        agent = TabularControlAgent(alpha=0.1, gamma=GAMMA, epsilon=0.1, mode=mode)
 
         # 训练: 带 epsilon-greedy 探索, 即使策略收敛 reward 曲线也会波动
         train_history = train_agent(

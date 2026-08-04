@@ -23,8 +23,7 @@ dist/
 
 # Experiment outputs
 /swanlog/
-/output/
-/src/chapter3_qlearning/qlearning_rewards.png
+/outputs/checkpoints/
 
 # Editors and operating systems
 .vscode/

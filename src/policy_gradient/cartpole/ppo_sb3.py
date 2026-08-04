@@ -6,10 +6,10 @@
 
 运行方式：
     # 默认：训练 + SwanLab 曲线（不开 GUI，速度快）
-    python 1-ppo_cartpole.py
+    python src/policy_gradient/cartpole/ppo_sb3.py
 
     # 打开 GUI 演示（训练完弹出小车动画窗口）
-    python 1-ppo_cartpole.py --gui
+    python src/policy_gradient/cartpole/ppo_sb3.py --gui
 
 关于 --gui 参数：
     训练阶段始终是 headless（无渲染），速度不受 GUI 影响。
@@ -88,7 +88,7 @@ def parse_args():
 
 def main():
     args = parse_args()
-    os.makedirs("output", exist_ok=True)
+    os.makedirs("outputs/checkpoints", exist_ok=True)
 
     # ==========================================
     # 第一阶段：训练
@@ -129,7 +129,7 @@ def main():
     mean_reward, std_reward = evaluate_policy(model, env, n_eval_episodes=10)
     print(f"训练完成！平均奖励: {mean_reward} +/- {std_reward}")
 
-    model.save("output/ppo_cartpole")
+    model.save("outputs/checkpoints/ppo_sb3_cartpole")
     env.close()
 
     # ==========================================
@@ -138,7 +138,7 @@ def main():
     print("\n正在展示智能体的学习成果...")
     render_mode = "human" if args.gui else None
     vis_env = gym.make("CartPole-v1", render_mode=render_mode)
-    model = PPO.load("output/ppo_cartpole")
+    model = PPO.load("outputs/checkpoints/ppo_sb3_cartpole")
 
     for episode in range(5):
         obs, info = vis_env.reset()
