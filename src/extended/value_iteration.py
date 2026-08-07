@@ -1,6 +1,6 @@
 """
 Topic:
-1. 使用 DP 计算 Bellman 最优策略的 value states。
+1. 使用 value iteration 算法 (DP) 计算 Bellman 最优策略的 value states。
 """
 import numpy as np
 
