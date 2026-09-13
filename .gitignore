@@ -7,6 +7,7 @@ __pycache__/
 .ruff_cache/
 .coverage
 htmlcov/
+.ipynb_checkpoints/
 
 # Virtual environments and local configuration
 .venv/
@@ -22,7 +23,9 @@ dist/
 *.egg-info/
 
 # Experiment outputs
-/swanlog/
+swanlog/
+exp/
+/src/cs285/homework_spring2026/hw4/submissions/
 /outputs/checkpoints/
 
 # Editors and operating systems
@@ -32,3 +35,4 @@ dist/
 Thumbs.db
 
 outputs/
+stuff/

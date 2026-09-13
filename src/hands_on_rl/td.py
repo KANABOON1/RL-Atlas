@@ -1,3 +1,12 @@
+"""
+Topic:
+1. 时序差分的两种算法: Sarsa 和 Q-Learning。
+2. Sarsa 是 epsilon-greedy 的 on-policy 算法。
+3. Q-Learning 的行为策略为 epsilon-greedy, 目标策略为 greedy, 因此是 off-policy 的算法。
+
+Takeaways:
+1. 不再与之前的动态规划相同, 时序差分面对的是无环境模型的场景。因此, 不能只保存 state value, 而是需要保存 action value, 进而才能选择出最优动作。
+"""
 import matplotlib.pyplot as plt
 import numpy as np
 from tqdm import tqdm

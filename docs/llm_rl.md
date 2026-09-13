@@ -14,7 +14,7 @@ $$
 \mathcal{J}(\theta) = \mathbb{E}_{\tau \sim \pi_{\theta}}[\mathcal{R}(\tau)] = \sum_{\tau} \mathcal{R}(\tau) \ P(\tau \mid \theta)
 $$
 
-对目标函数求导，推导梯度公式：
+对目标函数求导，推导梯度公式:
 
 $$
 \begin{aligned}
