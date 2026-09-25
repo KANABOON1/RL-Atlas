@@ -38,6 +38,7 @@ class MLPPolicy(nn.Module):
             ).to(ptu.device)
             parameters = self.logits_net.parameters()
         else:
+            # 学习高斯策略: 需要定义均值和方差
             self.mean_net = ptu.build_mlp(
                 input_size=ob_dim,
                 output_size=ac_dim,
@@ -47,6 +48,7 @@ class MLPPolicy(nn.Module):
             self.logstd = nn.Parameter(
                 torch.zeros(ac_dim, dtype=torch.float32, device=ptu.device)
             )
+            # 由于有两组参数需要更新, 因此需要用 chain 将两组参数串起来, 让 optimizer 同时更新他们
             parameters = itertools.chain([self.logstd], self.mean_net.parameters())
 
         self.optimizer = optim.Adam(
@@ -61,6 +63,11 @@ class MLPPolicy(nn.Module):
         """Takes a single observation (as a numpy array) and returns a single action (as a numpy array)."""
         # TODO: implement get_action
         action = None
+        obs = ptu.from_numpy(obs).unsqueeze(0)
+
+        prob_dist = self.forward(obs)
+        action = prob_dist.sample()
+        action = ptu.to_numpy(action)
 
         return action
 
@@ -72,10 +79,15 @@ class MLPPolicy(nn.Module):
         """
         if self.discrete:
             # TODO: define the forward pass for a policy with a discrete action space.
-            pass
+            logits = self.logits_net(obs).squeeze(0)
+            prob_dist = D.Categorical(logits=logits)
         else:
             # TODO: define the forward pass for a policy with a continuous action space.
-            pass
+            mean = self.mean_net(obs).squeeze(0)
+            std = torch.exp(self.logstd)
+            prob_dist = D.Normal(mean, std)
+
+        return prob_dist
 
     def update(self, obs: np.ndarray, actions: np.ndarray, *args, **kwargs) -> dict:
         """
@@ -100,10 +112,17 @@ class MLPPolicyPG(MLPPolicy):
         advantages = ptu.from_numpy(advantages)
 
         # TODO: compute the policy gradient actor loss
-        loss = None
+        prob_dists = self.forward(obs)
+        log_probs = prob_dists.log_prob(actions)  # 计算 \pi(action | state)
+        if not self.discrete:
+            # 对于连续动作, 将每一个分量上的 log prob 相加, 就能得到这个动作整体对应的 log prob
+            log_probs = log_probs.sum(dim=1)
+        loss = -torch.mean(log_probs * advantages)
 
         # TODO: perform an optimizer step
-        pass
+        self.optimizer.zero_grad()
+        loss.backward()
+        self.optimizer.step()
 
         return {
             "Actor Loss": loss.item(),
