@@ -56,6 +56,7 @@ class SoftActorCritic(nn.Module):
         self.actor_optimizer = make_actor_optimizer(self.actor.parameters())
         self.actor_lr_scheduler = make_actor_schedule(self.actor_optimizer)
 
+        # NOTE: 初始化多个 critic, 他们的区别只在于初始化参数不同
         self.critics = nn.ModuleList(
             [
                 make_critic(observation_shape, action_dim)
@@ -195,18 +196,15 @@ class SoftActorCritic(nn.Module):
         (batch_size,) = reward.shape
 
         # Compute target values
+        # 计算 target 不需要梯度
         with torch.no_grad():
-            # TODO(Section 3.2): Sample from the actor and compute next Q-values
-            next_action_distribution = None
-            next_action = None
-            next_qs = None
-            # ENDTODO
+            next_action_distribution = self.actor(next_obs)
+            next_action = next_action_distribution.sample()
+            next_qs = self.target_critic(next_obs, next_action)
 
             if self.use_entropy_bonus and self.backup_entropy:
-                # TODO(Section 3.3): Add entropy bonus to the target values for SAC
-                next_action_entropy = None
-                # Hint: next_qs = ...
-                # ENDTODO
+                next_action_entropy = self.entropy(next_action_distribution)
+                next_qs = next_qs + self.get_temperature() * next_action_entropy[None, :]
 
             # Handle Q-values from multiple different target critic networks (if necessary)
             next_qs = self.q_backup_strategy(next_qs)
@@ -216,22 +214,19 @@ class SoftActorCritic(nn.Module):
                 batch_size,
             ), next_qs.shape
 
-            # TODO(Section 3.2): Compute the target Q-value
-            target_values = None
-            # ENDTODO
+            target_values = reward.unsqueeze(0) + self.discount * (1 - done.float()).unsqueeze(0) * next_qs
+
             assert target_values.shape == (
                 self.num_critic_networks,
                 batch_size,
             ), target_values.shape
 
-        # TODO(Section 3.2): Update the critic
         # Predict Q-values
-        q_values = None
+        q_values = self.critic(obs, action)
         assert q_values.shape == (self.num_critic_networks, batch_size), q_values.shape
 
         # Compute loss
-        loss = None
-        # ENDTODO
+        loss = self.critic_loss(q_values, target_values)
 
         self.critic_optimizer.zero_grad()
         loss.backward()
@@ -250,23 +245,27 @@ class SoftActorCritic(nn.Module):
 
         # TODO(Section 3.3): Compute the entropy of the action distribution.
         # Note: Think about whether to use .rsample() or .sample() here...
-        return None
+        # NOTE: rsample 就是重参数化采样, 保留梯度; sample 不保留梯度
+        action = action_distribution.rsample()
+        return -action_distribution.log_prob(action)
         # ENDTODO
 
     def actor_loss_reparametrize(self, obs: torch.Tensor):
+        """计算 actor loss 时需要重参数化。"""
         batch_size = obs.shape[0]
 
         # Sample from the actor
         action_distribution: torch.distributions.Distribution = self.actor(obs)
 
         # TODO(Section 3.4): Sample actions using reparameterization (replace the placeholder below)
-        # Note: Think about whether to use .rsample() or .sample() here, and why...
-        action = torch.zeros(batch_size, self.action_dim, device=obs.device) # replace this with the correct action
+        # NOTE: 通过 rsample 直接让梯度传到采样的函数中, 免去写出 \epsilon 的麻烦;
+        # 但是使用重参数化采样的要求必须要是 f(z) 对 z 可导。
+        action = action_distribution.rsample()
         assert action.shape == (batch_size, self.action_dim), action.shape
         # ENDTODO
 
         # TODO(Section 3.4): Compute Q-values for the sampled state-action pair (replace the placeholder below)
-        q_values = torch.zeros(self.num_critic_networks, batch_size, device=obs.device) # replace this with the correct q_values
+        q_values = self.critic(obs, action)  # actor 目标是最大化 critic 对采样出动作的价值估计
         assert q_values.shape == (self.num_critic_networks, batch_size), q_values.shape
         # ENDTODO
 
@@ -274,7 +273,7 @@ class SoftActorCritic(nn.Module):
         log_prob = action_distribution.log_prob(action)
 
         # TODO(Section 3.4): Compute the actor loss (replace the placeholder below)
-        loss = torch.tensor(0.0, device=obs.device) # replace this with the correct loss
+        loss = -q_values.mean()
         # ENDTODO
 
         return loss, torch.mean(self.entropy(action_distribution)), log_prob
@@ -286,7 +285,8 @@ class SoftActorCritic(nn.Module):
         loss, entropy, log_prob = self.actor_loss_reparametrize(obs)
 
         # TODO(Section 3.3): Add the entropy bonus to the actor loss: loss -= [your entropy bonus here]
-        pass
+        if self.use_entropy_bonus:
+            loss -= self.temperature * entropy
         # ENDTODO
 
         self.actor_optimizer.zero_grad()
@@ -359,12 +359,12 @@ class SoftActorCritic(nn.Module):
         critic_infos = []
         # TODO(Section 3.2): Update the critic for num_critic_updates steps
         for _ in range(self.num_critic_updates):
-            info = None
+            info = self.update_critic(observations, actions, rewards, next_observations, dones)
             critic_infos.append(info)
         # ENDTODO
 
         # TODO(Section 3.3): Enable the actor update (once you have implemented entropy)
-        actor_info = {}
+        actor_info = self.update_actor(observations)
         # ENDTODO
 
         # Update alpha (temperature) using dual gradient descent (Section 3.5)
@@ -378,7 +378,11 @@ class SoftActorCritic(nn.Module):
         #  - step
         #  - self.target_update_period (None when using soft updates)
         #  - self.soft_target_update_rate (None when using hard updates)
-        pass
+        if self.soft_target_update_rate is not None:
+            self.soft_update_target_critic(self.soft_target_update_rate)
+        elif step % self.target_update_period == 0:
+            self.update_target_critic()
+
         # ENDTODO
 
         # Average the critic info over all of the steps

@@ -16,7 +16,7 @@ import tqdm
 from infrastructure import utils
 from infrastructure.log_utils import Logger, setup_wandb, dump_log
 
-
+# NOTE: offline 算法的流程都差不多
 def run_training_loop(config: dict, logger: Logger, args: argparse.Namespace):
     # set random seeds
     np.random.seed(args.seed)
@@ -62,7 +62,7 @@ def run_training_loop(config: dict, logger: Logger, args: argparse.Namespace):
             action = env.action_space.sample()
         else:
             # TODO(Section 3.1): Select an action
-            action = None
+            action = agent.get_action(observation)
             # ENDTODO
 
         # Step the environment and add the data to the replay buffer
@@ -87,8 +87,8 @@ def run_training_loop(config: dict, logger: Logger, args: argparse.Namespace):
         # Train the agent
         if step >= config["training_starts"]:
             # TODO(Section 3.1): Sample a batch of config["batch_size"] transitions from the replay buffer
-            batch = None
-            update_info = None
+            batch = ptu.from_numpy(replay_buffer.sample(config["batch_size"]))
+            update_info = agent.update(**batch, step=step)
             # ENDTODO
 
             # Logging

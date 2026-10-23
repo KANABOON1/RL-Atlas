@@ -42,7 +42,7 @@ def run_training_loop(config: dict, logger: Logger, args: argparse.Namespace):
 
     # simulation timestep, will be used for video saving
     if "model" in dir(env):
-        fps = 1 / env.model.opt.timestep
+        fps = 1 / env.model.opt.timestep  # 每秒多少步
     elif "render_fps" in env.env.metadata:
         fps = env.env.metadata["render_fps"]
     else:
@@ -79,15 +79,18 @@ def run_training_loop(config: dict, logger: Logger, args: argparse.Namespace):
         observation = np.asarray(observation)
 
         if isinstance(replay_buffer, MemoryEfficientReplayBuffer):
+            # NOTE: memory efficient replay buffer 每次开始前需要 on_reset
             replay_buffer.on_reset(observation=observation[-1, ...])
 
     reset_env_training()
 
+    # 开始训练循环
     for step in tqdm.trange(config["total_steps"], dynamic_ncols=True):
+        # NOTE: exploration scheduling for \epsilon-greedy actor
         epsilon = exploration_schedule.value(step)
 
         # TODO(Section 2.4): Compute action
-        action = None
+        action = agent.get_action(observation=observation, epsilon=epsilon)
         # ENDTODO
 
         next_observation, reward, done, info = env.step(action)
@@ -126,18 +129,25 @@ def run_training_loop(config: dict, logger: Logger, args: argparse.Namespace):
             observation = next_observation
 
         # Main DQN training loop
-        if step >= config["learning_starts"]:
+        if step >= config["learning_starts"]:  # 前 learning_starts 步只向 replay buffer 中添加数据, 不训练
             # TODO(Section 2.4): Sample config["batch_size"] samples from the replay buffer
-            batch = None
+            batch = replay_buffer.sample(config["batch_size"])
             # ENDTODO
 
             batch = ptu.from_numpy(batch)
 
             # TODO(Section 2.4): Train the agent.
-            update_info = None
+            update_info = agent.update(
+                obs=batch["observations"],
+                action=batch["actions"],
+                reward=batch["rewards"],
+                next_obs=batch["next_observations"],
+                done=batch["dones"],
+                step=step
+            )
             # ENDTODO
 
-            # Logging code
+            # Logging code： 在训练返回的指标里再添加两项
             update_info["epsilon"] = epsilon
             update_info["lr"] = agent.lr_scheduler.get_last_lr()[0]
 
@@ -145,6 +155,7 @@ def run_training_loop(config: dict, logger: Logger, args: argparse.Namespace):
                 if step % args.eval_interval != 0:
                     logger.log(update_info, step)
 
+        # 定期评估
         if step % args.eval_interval == 0:
             # Evaluate
             trajectories = utils.sample_n_trajectories(
@@ -169,6 +180,7 @@ def run_training_loop(config: dict, logger: Logger, args: argparse.Namespace):
                 eval_metrics.update(update_info)
             logger.log(eval_metrics, step)
 
+            # 录视频
             if args.num_render_trajectories > 0:
                 video_trajectories = utils.sample_n_trajectories(
                     render_env,

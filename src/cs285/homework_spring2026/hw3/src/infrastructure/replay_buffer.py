@@ -2,6 +2,7 @@ import numpy as np
 
 
 class ReplayBuffer:
+    """直接存储完整观测, 重复较多, 适合存储简单的观测。"""
     def __init__(self, capacity=1000000):
         self.max_size = capacity
         self.size = 0
@@ -52,6 +53,7 @@ class ReplayBuffer:
         if isinstance(action, int):
             action = np.array(action, dtype=np.int64)
 
+        # 延迟创建存储数组
         if self.observations is None:
             self.observations = np.empty(
                 (self.max_size, *observation.shape), dtype=observation.dtype
