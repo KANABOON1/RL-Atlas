@@ -1,28 +1,25 @@
-# CS285 Deep Reinforcement Learning Notes & Practice
+# RL-Atlas
 
-UC Berkeley **CS285 (Deep Reinforcement Learning, Spring 2026)** 的个人学习笔记, 复习讲义与算法代码实践仓库。内容涵盖从基础 MDP, 模仿学习, 价值方法, 策略梯度与 Actor-Critic, 到高级策略梯度 (TRPO / PPO) 以及面向大语言模型的 RL (GRPO)。
-
----
-
-## 目录结构
+## Repository Structure
 
 ```text
-cs285/
+RL-Atlas/
 ├── docs/
-│   ├── RL.md                      # 核心整理笔记 (第 1-7 章)
-│   ├── cs285_review.md            # 三天复习讲义 (时间表, 推导清单, 源码题与自测)
-│   ├── slides_2026/               # CS285 Spring 2026 课程 Slides (Lec 1-25)
-│   ├── discussion_2026/           # CS285 Spring 2026 讨论课讲义 (Section 1-9)
+│   ├── RL.md                      # 强化学习核心笔记 (第 1-7 章)
+│   ├── RLbook2020.pdf             # Sutton & Barto 教材 (第 2 版)
 │   ├── figures/                   # 笔记配图
-│   └── RLbook2020.pdf             # Sutton & Barto 教材 (第 2 版)
+│   └── cs285/                     # UC Berkeley CS285 (Spring 2026) 资料
+│       ├── review.md              # 三天复习讲义 (时间表, 推导清单, 源码题与自测)
+│       ├── slides_2026/           # 课程 Slides (Lec 1-25)
+│       └── discussion_2026/       # 讨论课讲义 (Section 1-9)
 └── src/
-    ├── cs285/homework_spring2026/ # CS285 Spring 2026 作业 (hw1-hw5)
-    └── rl_practice/               # 经典 RL 算法单文件手写练习
+    ├── algorithms/                # 经典 RL 算法单文件实现
+    └── cs285/homework_spring2026/ # CS285 Spring 2026 课程作业 (hw1-hw5)
 ```
 
 ---
 
-## 核心笔记导航 (`docs/RL.md`)
+## Notes (`docs/RL.md`)
 
 笔记按一条连贯的问题演进主线组织:
 
@@ -38,13 +35,21 @@ cs285/
 | 6 | [Advanced Policy Gradients](docs/RL.md#6-advanced-policy-gradients) | 重要性采样与权重退化, 性能差恒等式与代理目标, TRPO 与 PPO-Clip |
 | 7 | [RL for Language Models](docs/RL.md#7-rl-for-language-models) | 动作粒度与长度偏差, GRPO 组内优势 (对比 RLOO / Dr. GRPO), 参考策略与 $k_3$ KL 估计器 |
 
-快速冲刺复习可配合 [docs/cs285_review.md](docs/cs285_review.md) 使用。
-
 ---
 
-## 代码实现
+## Implementations
 
-### 1. CS285 Spring 2026 作业 (`src/cs285/homework_spring2026/`)
+仓库代码分为两大并列模块: 独立算法实现与 CS285 课程作业。
+
+### 1. Standalone Algorithms (`src/algorithms/`)
+
+从表格法到深度 RL 的最小可读实现, 适合对照公式逐行验证:
+
+- **基础与表格法**: `mab.py` (多臂老虎机), `mdp.py`, `dp.py`, `value_iteration.py`, `td.py`, `control_methods.py`
+- **深度 RL**: `dqn.py`, `reinforce.py`, `actor_critic.py`, `ppo_from_scratch.py`, `ppo_sb3.py`
+- **工具模块**: `rl_utils.py`
+
+### 2. CS285 Spring 2026 Homeworks (`src/cs285/homework_spring2026/`)
 
 各次作业使用 `uv` 独立管理环境, 进入对应目录后通过 `uv run` 执行:
 
@@ -63,10 +68,12 @@ cd src/cs285/homework_spring2026/hw2
 uv run src/scripts/run.py --env_name CartPole-v0 -n 100 -b 1000 --exp_name cartpole
 ```
 
-### 2. 独立算法手写练习 (`src/rl_practice/`)
+---
 
-覆盖经典表格法到深度 RL 的最小可读实现:
+## References
 
-- **基础与表格法**: `mab.py` (多臂老虎机), `mdp.py`, `dp.py`, `value_iteration.py`, `td.py`, `control_methods.py`
-- **深度 RL**: `dqn.py`, `reinforce.py`, `actor_critic.py`, `ppo_from_scratch.py`, `ppo_sb3.py`
-- **工具模块**: `rl_utils.py`
+- [UC Berkeley CS285: Deep Reinforcement Learning](https://rail.eecs.berkeley.edu/deeprlcourse/)
+- [动手学强化学习 (Hands-on RL)](https://hrl.boyuai.com/)
+- [OpenAI Spinning Up in Deep RL](https://spinningup.openai.com/)
+- [CleanRL](https://github.com/vwxyzjn/cleanrl)
+- [Hands-on Modern RL](https://github.com/walkinglabs/hands-on-modern-rl)

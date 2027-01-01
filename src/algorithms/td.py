@@ -180,7 +180,7 @@ plt.plot(episodes_list, return_list)
 plt.xlabel('Episodes')
 plt.ylabel('Returns')
 plt.title('Sarsa on {}'.format('Cliff Walking'))
-plt.savefig("outputs/figures/rl_practice/td/sarsa.png")
+plt.savefig("outputs/figures/algorithms/td/sarsa.png")
 plt.close()
 
 action_meaning = ['^', 'v', '<', '>']
@@ -266,7 +266,7 @@ plt.plot(episodes_list, return_list)
 plt.xlabel('Episodes')
 plt.ylabel('Returns')
 plt.title('Q-Learning on {}'.format('Cliff Walking'))
-plt.savefig("outputs/figures/rl_practice/td/qlearning.png")
+plt.savefig("outputs/figures/algorithms/td/qlearning.png")
 plt.close()
 
 action_meaning = ['^', 'v', '<', '>']

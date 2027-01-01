@@ -10,7 +10,7 @@ import random
 # 工具函数
 def plot_all_results(
     results,
-    save_path="outputs/figures/rl_practice/control_methods/tabular_control_comparison.png",
+    save_path="outputs/figures/algorithms/control_methods/tabular_control_comparison.png",
 ):
     """
     results: dict

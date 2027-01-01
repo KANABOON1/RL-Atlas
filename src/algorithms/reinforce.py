@@ -143,7 +143,7 @@ plt.plot(episodes_list, return_list)
 plt.xlabel('Episodes')
 plt.ylabel('Returns')
 plt.title('REINFORCE on {}'.format(env_name))
-plt.savefig('outputs/figures/rl_practice/reinforce/returns.png')
+plt.savefig('outputs/figures/algorithms/reinforce/returns.png')
 plt.close()
 
 mv_return = rl_utils.moving_average(return_list, 9)
@@ -151,7 +151,7 @@ plt.plot(episodes_list, mv_return)
 plt.xlabel('Episodes')
 plt.ylabel('Returns')
 plt.title('REINFORCE on {}'.format(env_name))
-plt.savefig('outputs/figures/rl_practice/reinforce/avg_returns.png')
+plt.savefig('outputs/figures/algorithms/reinforce/avg_returns.png')
 plt.close()
 
             

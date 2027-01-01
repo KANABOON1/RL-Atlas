@@ -6,10 +6,10 @@
 
 运行方式：
     # 默认：训练 + SwanLab 曲线（不开 GUI，速度快）
-    python src/rl_practice/ppo_sb3.py
+    python src/algorithms/ppo_sb3.py
 
     # 打开 GUI 演示（训练完弹出小车动画窗口）
-    python src/rl_practice/ppo_sb3.py --gui
+    python src/algorithms/ppo_sb3.py --gui
 
 关于 --gui 参数：
     训练阶段始终是 headless（无渲染），速度不受 GUI 影响。

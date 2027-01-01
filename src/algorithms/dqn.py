@@ -24,7 +24,7 @@ import torch.optim as optim
 def plot_scores(
     train_scores,
     eval_scores,
-    save_path: str | Path = "outputs/figures/rl_practice/dqn/cartpole_learning_curve.png",
+    save_path: str | Path = "outputs/figures/algorithms/dqn/cartpole_learning_curve.png",
 ) -> Path:
     """Plot training and evaluation returns by episode."""
     train_scores = np.asarray(train_scores, dtype=float).reshape(-1)
@@ -402,6 +402,6 @@ if __name__ == "__main__":
     )
     eval_scores = eval_agent(agent, env, 200)
 
-    save_path = f"outputs/figures/rl_practice/dqn/cartpole_{mode}.png"
+    save_path = f"outputs/figures/algorithms/dqn/cartpole_{mode}.png"
     plot_scores(train_scores, eval_scores, save_path)
     env.close()

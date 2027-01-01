@@ -120,7 +120,7 @@ if __name__ == "__main__":
     plt.xlabel('Episodes')
     plt.ylabel('Returns')
     plt.title('Actor-Critic on {}'.format(env_name))
-    plt.savefig('outputs/figures/rl_practice/actor_critic/returns.png')
+    plt.savefig('outputs/figures/algorithms/actor_critic/returns.png')
     plt.close()
 
     mv_return = rl_utils.moving_average(return_list, 9)
@@ -128,5 +128,5 @@ if __name__ == "__main__":
     plt.xlabel('Episodes')
     plt.ylabel('Returns')
     plt.title('REINFORCE on {}'.format(env_name))
-    plt.savefig('outputs/figures/rl_practice/actor_critic/avg_returns.png')
+    plt.savefig('outputs/figures/algorithms/actor_critic/avg_returns.png')
     plt.close()
