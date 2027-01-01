@@ -10,7 +10,7 @@ import random
 # 工具函数
 def plot_all_results(
     results,
-    save_path="outputs/figures/tabular_control_comparison.png",
+    save_path="outputs/figures/rl_practice/control_methods/tabular_control_comparison.png",
 ):
     """
     results: dict
@@ -165,7 +165,7 @@ class TabularControlAgent:
         self.Q = np.zeros((GRID, GRID, 4))
 
     def select_action(self, state):
-        """有 \epsion 概率选择随机动作, 有 1-\epsilon 概率选择最优动作
+        r"""有 \epsilon 概率选择随机动作, 有 1-\epsilon 概率选择最优动作
         """
         if random.random() < self.epsilon:
             return random.randint(0, 3)  # 随机选择动作

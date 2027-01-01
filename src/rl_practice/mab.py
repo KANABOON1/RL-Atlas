@@ -24,7 +24,7 @@ def plot_results(solvers, solver_names, filename):
     ax.set_title('%d-armed bandit' % solvers[0].bandit.K)
     ax.legend()
 
-    output_dir = Path('outputs/figures/mab')
+    output_dir = Path('outputs/figures/rl_practice/mab')
     output_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(output_dir / filename, dpi=300, bbox_inches='tight')
     plt.close(fig)
